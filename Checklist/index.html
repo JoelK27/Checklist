@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tür-Checkliste</title>
+<meta name="claude:search" content="Eine Checkliste für den Moment, bevor man die Wohnung verlässt: Schlüssel, Geldbörse, Herd und Fenster abhaken, optional mit Foto-Beweis. Jede Bestätigung wird mit Uhrzeit gespeichert, sodass man später nachsehen kann, ob der Herd wirklich aus war. Große Tipp-Flächen, Fortschrittsskala, Verlauf und bearbeitbare Liste, gedacht zum Öffnen per NFC-Sticker an der Haustür.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tür-Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6067,#9a9da4);--line:light-dark(#cfd1d5,#2e3136);--acc:#ff4f00;--ok:light-dark(#111214,#ececee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1,h2{font-weight:600;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+header h1{font-size:clamp(32px,8vw,44px);letter-spacing:-.02em}
+#last{color:var(--mute);margin:6px 0 0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:999px;font-weight:500}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="wrap">
+<header>
+  <h1>Tür-Checkliste</h1>
+  <p id="last">Noch nichts bestätigt.</p>
+  <nav aria-label="Ansicht">
+    <button data-v="check" aria-current="true">Checkliste</button>
+    <button data-v="verlauf">Hab ich …?</button>
+    <button data-v="edit">Liste bearbeiten</button>
+    <button data-v="setup">Einrichten</button>
+  </nav>
+</header>
+</div>
+
+<style>
+.scale{position:relative;margin:18px 0 8px;height:46px}
+.scale .track{position:absolute;left:0;right:0;top:30px;height:2px;background:var(--ink)}
+.scale .ticks{position:absolute;left:0;right:0;top:22px;display:flex;justify-content:space-between}
+.scale .ticks i{width:2px;height:10px;background:var(--ink)}
+.scale .ptr{position:absolute;top:14px;width:4px;height:26px;background:var(--acc);border-radius:2px;transform:translateX(-2px);transition:left .25s}
+.scale .read{position:absolute;left:0;top:-4px;font-weight:600;font-size:15px}
+.scale .read b{color:var(--acc)}
+#items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:68px}
+.it .tg{flex:1;display:flex;align-items:center;gap:14px;background:none;border:0;text-align:left;padding:4px 0;min-height:48px}
+.box{flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center}
+.box svg{width:18px;height:18px;opacity:0}
+.it.on .box{background:var(--acc);border-color:var(--acc)}
+.it.on .box svg{opacity:1}
+.it .nm{font-weight:500;font-size:17px;display:block}
+.it .sub{display:block;color:var(--mute);font-size:13px}
+.it.on .nm{text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.cam{flex:none;width:52px;height:52px;border-radius:10px;border:1px dashed var(--mute);display:grid;place-items:center;overflow:hidden;position:relative;font-size:12px;color:var(--mute);text-align:center;line-height:1.1}
+.cam img{width:100%;height:100%;object-fit:cover}
+.cam input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.go{margin:18px 0 6px;width:100%;min-height:60px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:18px}
+.go.ready{background:var(--acc);color:#fff}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.small{display:block;margin:4px auto 28px;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
+.away{margin:16px 0 0;border-radius:14px;padding:14px 16px;background:var(--acc);color:#fff}
+.away.ok{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.away b{display:block;font-size:18px;margin-bottom:2px}
+.done{display:none;text-align:center;padding:36px 0 20px}
+.done h2{font-size:clamp(32px,8vw,44px)}
+.done p{color:var(--mute)}
+</style>
+<main class="wrap">
+<section id="v-check">
+  <div class="away" id="away" role="status" hidden></div>
+  <div class="scale" aria-hidden="true"><div class="read" id="read"></div><div class="ticks" id="ticks"></div><div class="track"></div><div class="ptr" id="ptr"></div></div>
+  <ul id="items"></ul>
+  <button class="go" id="go">Alles erledigt – los geht’s</button>
+  <button class="small" id="reset">Neu beginnen</button>
+  <div class="done" id="done" role="status">
+    <h2>Alles erledigt.</h2>
+    <p id="donetxt"></p>
+    <button class="small" id="again">Zur Checkliste</button>
+  </div>
+</section>
+
+<style>
+.know{display:grid;gap:8px;margin:18px 0}
+.k{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.k img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in}
+.k .nm{font-weight:500}
+.k .t{color:var(--mute);font-size:14px}
+.k .t b{color:var(--acc);font-weight:600}
+h2.sec{font-size:22px;margin:26px 0 10px}
+.log{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid var(--line)}
+.log li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.log .miss{color:var(--acc);font-size:14px}
+.empty{color:var(--mute)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;padding:20px;z-index:9}
+#zoom img{max-width:100%;max-height:90vh;border-radius:12px}
+</style>
+<section id="v-verlauf" hidden>
+  <div class="know" id="know"></div>
+  <h2 class="sec">Verlauf</h2>
+  <ul class="log" id="log"></ul>
+</section>
+
+<style>
+.ed{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.ed li{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.ed input[type=text]{flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.ib{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:10px;font-size:14px;padding:0 8px}
+.ib[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.add{display:flex;gap:6px;margin:12px 0}
+.add input{flex:1;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.add button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600}
+.hint{color:var(--mute);font-size:14px}
+.opt{display:flex;gap:10px;align-items:center;margin:16px 0;min-height:44px}
+.opt input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+<section id="v-edit" hidden>
+  <ul class="ed" id="ed"></ul>
+  <form class="add" id="addf"><input id="addi" type="text" placeholder="Neuer Punkt, z. B. Bügeleisen aus" aria-label="Neuer Punkt" maxlength="60"><button>Hinzufügen</button></form>
+  <p class="hint">„Foto“ heißt: Bei diesem Punkt kannst du ein Beweisfoto machen, z. B. vom ausgeschalteten Herd. Es wird nur auf diesem Gerät gespeichert.</p>
+  <label class="opt"><input type="checkbox" id="strict"> Abschluss erst, wenn alle Punkte abgehakt sind</label>
+</section>
+
+<style>
+ol.steps{padding-left:22px;margin:18px 0}
+ol.steps li{margin:0 0 14px}
+ol.steps b{font-weight:600}
+.url{display:flex;gap:6px;margin:8px 0}
+.url code{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;overflow-wrap:anywhere}
+.url button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:0 14px}
+</style>
+<section id="v-setup" hidden>
+  <h2 class="sec">Automatisch öffnen</h2>
+  <p>Zuerst: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Danach immer über das Icon öffnen, dann bleiben deine Daten erhalten.</p>
+  <h2 class="sec">Variante A: Life360 „Zuhause verlassen“</h2>
+  <p>Diese Adresse öffnet die App im Unterwegs-Modus. Sie sagt dir dann, ob du die Liste vorm Gehen bestätigt hast und was offen ist:</p>
+  <div class="url"><code id="awayurl"></code><button id="copy2">Kopieren</button></div>
+  <ol class="steps">
+    <li>Prüfen, ob Life360 dir <b>selbst</b> eine Mitteilung schickt, wenn du „Zuhause“ verlässt. Life360 meldet sonst oft nur das Verlassen anderer Personen aus deinem Kreis.</li>
+    <li><b>Kurzbefehle-App</b> → Automation → „+“ → <b>Mitteilung</b> (ab iOS 27) → App: Life360.</li>
+    <li>Filter auf den Text der Mitteilung setzen, z. B. „verlassen“ oder „left“. Am besten den genauen Wortlaut aus einer echten Mitteilung übernehmen.</li>
+    <li>„<b>Sofort ausführen</b>“ → Aktion „<b>URL öffnen</b>“ → die Adresse oben einfügen.</li>
+  </ol>
+  <h2 class="sec">Variante B: ohne Life360</h2>
+  <p>Genauso, nur mit dem Auslöser <b>„Verlassen“</b> → Ort: dein Zuhause. Das funktioniert auch unter iOS 26 und braucht keine andere App.</p>
+  <h2 class="sec">Variante C: NFC-Sticker an der Tür</h2>
+  <p>Löst <b>vor</b> dem Gehen aus, die beiden anderen Varianten erst, wenn du schon ein Stück weg bist. Auslöser <b>NFC</b> → Sticker scannen → „URL öffnen“ mit dieser Adresse:</p>
+  <div class="url"><code id="myurl"></code><button id="copy">Kopieren</button></div>
+  <p class="hint">Tipp: C als Hauptweg, A oder B als Sicherheitsnetz. Der Unterwegs-Modus zeigt dann „alles gut“, wenn du schon bestätigt hast. Kurzbefehle öffnen eine Adresse meist erst, wenn das iPhone entsperrt ist.</p>
+  <h2 class="sec">Daten</h2>
+  <p class="hint">Alles bleibt auf diesem Gerät, nichts wird hochgeladen. Wenn du die Daten des Browsers löschst, sind auch Liste und Verlauf weg.</p>
+  <button class="ib" id="wipe" style="padding:0 16px;margin-bottom:30px">Verlauf und Fotos löschen</button>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;gap:14px;align-items:center;z-index:8;max-width:92vw}
+#toast button{background:none;border:0;color:var(--acc);font-weight:600;min-height:40px}
+</style>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Rückgängig</button></div>
+<div id="zoom"><img alt="Beweisfoto"></div>
+
+<script>
+{
+const K='tuercheck.v1', PK='tuercheck.photo.';
+const DEF=[['Schlüssel',0],['Geldbörse',0],['Handy-Ladekabel',0],['Herd aus',1],['Fenster zu',0],['Licht aus',0],['Kaffeemaschine aus',0]];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+
+let S;
+try{S=JSON.parse(get(K))}catch(e){}
+if(!S||!Array.isArray(S.items)) S={items:DEF.map(([n,p])=>({id:uid(),name:n,photo:!!p})),last:{},log:[],sess:null,strict:false};
+S.last=S.last||{};S.log=S.log||[];
+const save=()=>{if(!put(K,JSON.stringify(S)))toast('Speichern fehlgeschlagen (Speicher voll?)')};
+
+/* Sitzung: frisch, wenn die letzte Aktivität > 15 Min. her ist */
+const now=()=>Date.now();
+function sess(){
+  if(!S.sess||now()-S.sess.at>15*60e3) S.sess={start:now(),at:now(),c:{}};
+  return S.sess;
+}
+
+const pad=n=>String(n).padStart(2,'0');
+function when(t){
+  if(!t) return 'noch nie';
+  const d=new Date(t),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+  const hm=pad(d.getHours())+':'+pad(d.getMinutes());
+  if(d.toDateString()===n.toDateString()) return 'heute '+hm;
+  if(d.toDateString()===y.toDateString()) return 'gestern '+hm;
+  return d.toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'numeric'})+' '+hm;
+}
+function ago(t){const m=Math.round((now()-t)/6e4);if(m<1)return 'gerade eben';if(m<60)return 'vor '+m+' Min.';const h=Math.round(m/60);return h<24?'vor '+h+' Std.':''}
+
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+/* ---------- Checkliste ---------- */
+function renderCheck(){
+  const s=sess(),its=S.items,n=its.length,c=its.filter(i=>s.c[i.id]).length;
+  $('items').innerHTML=its.map(i=>{
+    const on=!!s.c[i.id],ph=i.photo?get(PK+i.id):null,pt=S.last[i.id+':p'];
+    const sub=on?'abgehakt '+when(s.c[i.id]).replace('heute ',''):'zuletzt: '+when(S.last[i.id]);
+    const cam=i.photo?`<label class="cam" title="Beweisfoto">${ph&&pt&&pt>=s.start?`<img src="${ph}" alt="">`:'Foto'}<input type="file" accept="image/*" capture="environment" data-ph="${i.id}" aria-label="Beweisfoto für ${esc(i.name)}"></label>`:'';
+    return `<li class="it${on?' on':''}"><button class="tg" data-id="${i.id}" aria-pressed="${on}"><span class="box">${tick}</span><span><span class="nm">${esc(i.name)}</span><span class="sub">${sub}</span></span></button>${cam}</li>`;
+  }).join('');
+  $('ticks').innerHTML='<i></i>'.repeat(n+1);
+  $('ptr').style.left=(n?c/n*100:0)+'%';
+  $('read').innerHTML=`<b>${c}</b> von ${n} erledigt`;
+  const all=n>0&&c===n;
+  $('go').classList.toggle('ready',all);
+  $('go').textContent=all?'Alles erledigt – los geht’s':(S.strict?`Noch ${n-c} offen`:`Trotzdem gehen (${n-c} offen)`);
+  $('go').disabled=S.strict&&!all;
+  const l=S.log[0];
+  $('last').textContent=l?`Zuletzt bestätigt: ${when(l.t)}`+(l.miss.length?` · ${l.miss.length} offen gelassen`:' · alles erledigt'):'Noch nichts bestätigt.';
+}
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('.tg');if(!b)return;
+  const s=sess(),id=b.dataset.id;
+  if(s.c[id]) delete s.c[id]; else s.c[id]=now();
+  s.at=now();save();renderCheck();
+});
+$('items').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0],id=e.target.dataset.ph;if(!f||!id)return;
+  shrink(f).then(u=>{
+    if(!put(PK+id,u)){toast('Foto zu groß zum Speichern');return}
+    const s=sess();s.c[id]=s.c[id]||now();s.at=now();S.last[id+':p']=now();save();renderCheck();
+  }).catch(()=>toast('Foto konnte nicht gelesen werden'));
+});
+function shrink(f){
+  return new Promise((ok,no)=>{
+    const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{const m=640,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};
+    img.onerror=no;img.src=u;
+  });
+}
+$('go').addEventListener('click',()=>{
+  const s=sess(),t=now(),miss=S.items.filter(i=>!s.c[i.id]).map(i=>i.name);
+  if(S.strict&&miss.length)return;
+  for(const i of S.items) if(s.c[i.id]) S.last[i.id]=s.c[i.id];
+  S.log.unshift({t,miss});S.log=S.log.slice(0,100);S.sess=null;save();
+  $('items').hidden=$('go').hidden=$('reset').hidden=true;document.querySelector('.scale').hidden=true;
+  $('done').style.display='block';
+  $('donetxt').textContent=miss.length?`Bestätigt um ${when(t).replace('heute ','')}. Offen gelassen: ${miss.join(', ')}.`:`Bestätigt um ${when(t).replace('heute ','')}. Schönen Tag!`;
+  renderCheck();
+});
+$('again').addEventListener('click',()=>{
+  $('done').style.display='none';$('items').hidden=$('go').hidden=$('reset').hidden=false;document.querySelector('.scale').hidden=false;renderCheck();
+});
+$('reset').addEventListener('click',()=>{S.sess=null;save();renderCheck()});
+
+/* ---------- Hab ich …? ---------- */
+function renderVerlauf(){
+  $('know').innerHTML=S.items.map(i=>{
+    const t=S.last[i.id],ph=i.photo?get(PK+i.id):null,pt=S.last[i.id+':p'];
+    const a=t?ago(t):'';
+    return `<div class="k">${ph?`<img src="${ph}" alt="Beweisfoto ${esc(i.name)}" data-z>`:''}<div><div class="nm">${esc(i.name)}</div><div class="t">${t?`bestätigt <b>${when(t)}</b>${a?' · '+a:''}`:'noch nie bestätigt'}${ph&&pt?`<br>Foto von ${when(pt)}`:''}</div></div></div>`;
+  }).join('')||'<p class="empty">Die Liste ist leer.</p>';
+  $('log').innerHTML=S.log.length?S.log.slice(0,30).map(l=>`<li><span>${when(l.t)}</span><span class="${l.miss.length?'miss':''}">${l.miss.length?'offen: '+esc(l.miss.join(', ')):'alles erledigt'}</span></li>`).join(''):'<li class="empty">Noch keine Einträge.</li>';
+}
+$('know').addEventListener('click',e=>{const im=e.target.closest('[data-z]');if(!im)return;$('zoom').querySelector('img').src=im.src;$('zoom').style.display='grid'});
+$('zoom').addEventListener('click',()=>{$('zoom').style.display='none'});
+
+/* ---------- Bearbeiten ---------- */
+let undo=null;
+function renderEdit(){
+  $('ed').innerHTML=S.items.map((i,k)=>`<li data-id="${i.id}">
+    <input type="text" value="${esc(i.name)}" aria-label="Name" maxlength="60" data-r>
+    <button class="ib" data-a="ph" aria-pressed="${i.photo}" title="Beweisfoto">Foto</button>
+    <button class="ib" data-a="up" aria-label="Nach oben" ${k?'':'disabled'}>↑</button>
+    <button class="ib" data-a="dn" aria-label="Nach unten" ${k<S.items.length-1?'':'disabled'}>↓</button>
+    <button class="ib" data-a="rm" aria-label="Löschen">✕</button></li>`).join('');
+  $('strict').checked=!!S.strict;
+}
+$('ed').addEventListener('input',e=>{if(!e.target.matches('[data-r]'))return;const it=S.items.find(i=>i.id===e.target.closest('li').dataset.id);const v=e.target.value.trim();if(it&&v){it.name=v;save()}});
+$('ed').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.closest('li').dataset.id,k=S.items.findIndex(i=>i.id===id),it=S.items[k];
+  if(b.dataset.a==='ph') it.photo=!it.photo;
+  if(b.dataset.a==='up'&&k>0) S.items.splice(k-1,0,S.items.splice(k,1)[0]);
+  if(b.dataset.a==='dn'&&k<S.items.length-1) S.items.splice(k+1,0,S.items.splice(k,1)[0]);
+  if(b.dataset.a==='rm'){S.items.splice(k,1);undo=()=>{S.items.splice(k,0,it)};toast(`„${it.name}“ gelöscht`,true)}
+  save();renderEdit();
+});
+$('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('addi').value.trim();if(!v)return;S.items.push({id:uid(),name:v,photo:false});$('addi').value='';save();renderEdit()});
+$('strict').addEventListener('change',e=>{S.strict=e.target.checked;save()});
+
+/* ---------- Einrichten ---------- */
+const appUrl=location.href.split('#')[0].split('?')[0];
+$('myurl').textContent=appUrl;
+$('awayurl').textContent=appUrl+'#unterwegs';
+$('copy2').addEventListener('click',()=>{navigator.clipboard.writeText(appUrl+'#unterwegs').then(()=>toast('Adresse kopiert')).catch(()=>toast('Kopieren nicht möglich – bitte markieren'))});
+$('copy').addEventListener('click',()=>{navigator.clipboard.writeText(appUrl).then(()=>toast('Adresse kopiert')).catch(()=>toast('Kopieren nicht möglich – bitte markieren'))});
+$('wipe').addEventListener('click',()=>{
+  const old={log:S.log,last:S.last},ph=S.items.map(i=>[i.id,get(PK+i.id)]);
+  S.log=[];S.last={};S.items.forEach(i=>del(PK+i.id));save();
+  undo=()=>{S.log=old.log;S.last=old.last;ph.forEach(([id,u])=>u&&put(PK+id,u))};
+  toast('Verlauf und Fotos gelöscht',true);
+});
+
+/* ---------- Toast & Navigation ---------- */
+let tt;
+function toast(m,canUndo){$('tmsg').textContent=m;$('tundo').style.display=canUndo?'':'none';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none';undo=null},5000)}
+$('tundo').addEventListener('click',()=>{if(undo){undo();undo=null;save();show(cur)}$('toast').style.display='none'});
+
+const views={check:renderCheck,verlauf:renderVerlauf,edit:renderEdit,setup:()=>{}};
+let cur='check';
+function show(v){
+  if(!views[v])v='check';cur=v;
+  for(const k in views) $('v-'+k).hidden=k!==v;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  views[v]();renderCheck();
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='check')renderCheck()});
+function away(){
+  const a=$('away');
+  if(location.hash!=='#unterwegs'){a.hidden=true;return}
+  const l=S.log[0],fresh=l&&now()-l.t<45*60e3;
+  a.hidden=false;a.classList.toggle('ok',!!(fresh&&!l.miss.length));
+  if(fresh&&!l.miss.length) a.innerHTML=`<b>Alles gut.</b>Du hast die Liste um ${when(l.t).replace('heute ','')} komplett bestätigt.`;
+  else if(fresh) a.innerHTML=`<b>Du bist unterwegs.</b>Um ${when(l.t).replace('heute ','')} offen gelassen: ${esc(l.miss.join(', '))}.`;
+  else a.innerHTML='<b>Du hast das Haus verlassen.</b>Die Checkliste wurde nicht bestätigt. Geh sie kurz durch – im Zweifel lieber umkehren.';
+}
+window.addEventListener('hashchange',away);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)away()});
+away();
+show('check');
+}
+</script>
+</body>
+</html>
